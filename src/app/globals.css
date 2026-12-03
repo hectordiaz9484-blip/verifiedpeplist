@@ -1,0 +1,961 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* One grotesque throughout: weight, not family, separates the heavy
+       uppercase headings from body copy. Kept as two tokens so heading and
+       body type can diverge later without touching every component. */
+    --font-display: var(--font-archivo), 'Arial Narrow', system-ui, sans-serif;
+    --font-body: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Warm off-white page ground with pure-white cards floating on top. The
+       low contrast between the two is deliberate: the hairline --line border
+       does the work of defining a card's edge and the shadow only adds depth.
+       A pure-white --surface collapses the whole layering effect. */
+    --surface: 243 244 239;        /* #f3f4ef canvas  */
+    --surface-raised: 255 255 255; /* #ffffff sheet   */
+    --surface-sunken: 247 247 244; /* #f7f7f4 sheet-2 */
+    --line: 222 222 218;           /* #dededa */
+    --line-strong: 196 196 191;    /* #c4c4bf */
+    --dot: 214 214 208;            /* #d6d6d0 */
+
+    --content: 13 13 15;  /* #0d0d0f ink   */
+    --muted: 59 59 65;    /* #3b3b41 ink-2 */
+    --faint: 101 101 109; /* #65656d ink-3 */
+
+    /* Not a neutral black: a very dark desaturated green, which is what ties
+       the inverted panels to the green brand accent. */
+    --surface-dark: 12 26 20;   /* #0c1a14 panel   */
+    --surface-dark-2: 18 42 31; /* #122a1f panel-2 */
+    --on-dark: 246 246 243;     /* #f6f6f3 */
+    --on-dark-2: 163 163 171;   /* #a3a3ab */
+
+    /* --brand is the green that still carries white text (4.6:1), so it stays
+       safe for solid buttons. --brand-bright is the vivid pill-CTA green and
+       is only ever paired with --brand-ink: white on #19c37d is about 1.9:1
+       and fails outright, which is why the reference site uses dark text on
+       its green buttons. */
+    --brand: 15 138 75;         /* #0f8a4b green */
+    --brand-strong: 10 107 58;  /* #0a6b3a        */
+    /* One green sitewide. This was the vivid #19c37d, but the whole site now
+       reads in #0f8a4b, so the token stays (the pill CTA and featured ring
+       both reference it) and simply resolves to the one brand green. */
+    --brand-bright: 15 138 75;  /* #0f8a4b */
+    --brand-ink: 255 255 255;   /* white: #0f8a4b no longer takes dark text */
+    --brand-soft: 227 245 234;  /* #e3f5ea green-soft   */
+    --brand-tint: 238 250 243;
+
+    --accent: 15 138 75;
+    --accent-strong: 10 107 58;
+    --accent-soft: 227 245 234;
+    --accent-tint: 238 250 243;
+
+    /* Research-area dots, drawn from the palette's five semantic hues. */
+    --cat-1: 229 178 45;  /* gold   */
+    --cat-2: 31 111 209;  /* blue   */
+    --cat-3: 209 84 31;   /* orange */
+    --cat-4: 15 138 75;   /* green  */
+    --cat-5: 200 39 30;   /* red    */
+
+    --promo: 209 84 31;        /* #d1541f orange      */
+    --promo-soft: 253 229 218; /* #fde5da orange-soft */
+    --promo-tint: 254 242 236;
+
+    /* Coupon codes read as gold, distinct from the promo orange. */
+    --coupon: 229 178 45;      /* #e5b22d gold */
+    --coupon-soft: 252 242 211;
+    --coupon-tint: 254 250 235;
+    /* Near-black rather than a dark gold. #e5b22d is only 1.96:1 on white so
+       it can never be the type colour, and every readable dark yellow turns
+       muddy brown; ink keeps the gold doing the decorating while the words
+       stay crisp (17:1 on the tint, 9.8:1 on the gold fill). */
+    --coupon-ink: 13 13 15;
+
+    /* Star fills. Gold rather than green: a green star reads as a checkmark. */
+    --rating: 229 178 45;
+    --lab-soft: 252 242 211;
+    --lab-ink: 13 13 15;
+
+    --ok: 15 138 75;     /* #0f8a4b */
+    --warn: 183 121 31;  /* #b7791f */
+    --danger: 200 39 30; /* #c8271e */
+    --info: 31 111 209;  /* #1f6fd1 */
+    /* The brand green, not the reference site's blue. A blue ring on a green
+       site read as a browser default rather than part of the design. The ring
+       itself stays: removing it outright would leave keyboard users with no
+       idea what is selected. */
+    --focus: 15 138 75;
+
+    /* Grade / tier scale. Each tier is a trio: base, soft background, and a
+       darker ink that stays readable on that background. */
+    --tier-a: 15 138 75;  --tier-a-bg: 227 245 234; --tier-a-ink: 10 107 58;
+    --tier-b: 31 111 209; --tier-b-bg: 227 237 251; --tier-b-ink: 26 92 176;
+    --tier-c: 229 178 45; --tier-c-bg: 252 242 211; --tier-c-ink: 107 79 8;
+    --tier-d: 209 84 31;  --tier-d-bg: 253 229 218; --tier-d-ink: 166 61 10;
+    --tier-f: 200 39 30;  --tier-f-bg: 252 228 226; --tier-f-ink: 162 31 24;
+
+    /* Metallic accents for ranked/premium marks. */
+    --silver-tint: 214 221 229; --silver-tint-2: 237 240 244; --silver-line: 143 153 164;
+    --bronze-tint: 243 211 181; --bronze-tint-2: 250 234 220; --bronze-line: 184 119 63;
+
+    /* Fine noise laid over dark panels, which is what keeps a large flat fill
+       from looking sterile. Inline SVG, so it costs no extra request. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    --dur: 200ms;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-surface font-sans text-content antialiased;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    /* Subtle dot texture on the page ground, showing in the gutters around the
+       white cards — the reference site's signature background. */
+    background-image: radial-gradient(rgb(var(--dot)) 1px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    /* Heavy grotesques open up optically at large sizes; the negative track
+       pulls them back so the headings read as one solid mass. */
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  /* Only h1 and h2 are uppercased. That is where the reference site measures
+     it, and its h3-level headings ("Ways to pay and save") stay sentence
+     case — uppercasing those too would shout over the body copy. Sizes are
+     defaults: any heading already carrying a text-* utility keeps it, since
+     utilities are emitted after this layer. */
+  h1, h2 { text-transform: uppercase; }
+  h1 { font-size: clamp(2.5rem, 8vw, 4.4rem); line-height: 0.92; }
+  h2 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1; }
+  h3 { line-height: 1.15; }
+
+  code,
+  kbd,
+  samp,
+  .font-mono {
+    font-family: var(--font-mono), SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas,
+      'Liberation Mono', 'Courier New', monospace;
+  }
+
+  /* Visible focus treatment for clickable controls. */
+  :where(a, button, [tabindex]):focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
+    border-radius: theme('borderRadius.chip');
+  }
+  /* Text fields take the focus colour on the border plus a soft halo, rather
+     than a second outline drawn outside the field's own box. */
+  :where(input, select, textarea):focus-visible {
+    outline: none;
+    border-color: rgb(var(--focus));
+    box-shadow: 0 0 0 3px rgb(var(--focus) / 0.12);
+  }
+}
+
+@layer utilities {
+  .search-field {
+    border-color: rgb(var(--line));
+    background: rgb(var(--surface-raised));
+    color: rgb(var(--content));
+    border-radius: 9999px;
+    box-shadow: 0 4px 14px rgb(var(--content) / 0.05);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .search-field:focus-within {
+    border-color: rgb(var(--content) / 0.35);
+    box-shadow: 0 6px 20px rgb(var(--content) / 0.1);
+  }
+
+  /* The pill itself shows focus, so the input's own ring would draw a second
+     box inside it. */
+  .search-field :where(input, select, textarea):focus,
+  .search-field :where(input, select, textarea):focus-visible {
+    outline: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+
+  /* Slim scrollbar in the theme's accent, for lists that scroll inside a card
+     (e.g. the supplier reviews). Firefox takes the two standard properties;
+     the ::-webkit rules cover Chrome, Edge and Safari. */
+  .themed-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--accent) / 0.6) rgb(var(--surface-sunken));
+  }
+  .themed-scrollbar::-webkit-scrollbar {
+    width: 8px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-track {
+    background: rgb(var(--surface-sunken));
+    border-radius: 9999px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-thumb {
+    background: rgb(var(--accent) / 0.6);
+    border-radius: 9999px;
+  }
+  .themed-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--accent-strong));
+  }
+
+  /* Hairline scrollbar for the supplier reviews and COA lists: no arrow
+     buttons and no visible track, just a rounded thumb that darkens while the
+     list is hovered. Chrome would let the standard properties override the
+     ::-webkit rules (and draw arrow buttons), so those are Firefox-only. */
+  .panel-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .panel-scrollbar::-webkit-scrollbar-button {
+    display: none;
+  }
+  .panel-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .panel-scrollbar::-webkit-scrollbar-thumb {
+    background: rgb(var(--muted) / 0.3);
+    border-radius: 9999px;
+  }
+  .panel-scrollbar:hover::-webkit-scrollbar-thumb {
+    background: rgb(var(--accent) / 0.55);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .panel-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(var(--muted) / 0.3) transparent;
+    }
+  }
+
+  /* Horizontally-scrolling chip rows (e.g. "Popular:") stay scrollable by
+     touch/trackpad/drag without a visible scrollbar track cluttering the card. */
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Entrance animation for above-the-fold content. Respects reduced-motion
+     by simply not animating, content is already visible either way, so
+     nothing is lost by skipping it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-fade-up {
+      animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+  .animate-delay-100 { animation-delay: 100ms; }
+  .animate-delay-200 { animation-delay: 200ms; }
+  .animate-delay-300 { animation-delay: 300ms; }
+  .animate-delay-400 { animation-delay: 400ms; }
+
+  /* Mobile menu drawer entering from the right edge. Same reduced-motion
+     treatment as above: the panel is in place either way, only the slide
+     is skipped. */
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-slide-in-right {
+      animation: slide-in-right 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+
+  /* Slow drift for decorative background glows. Transform-only, so it never
+     causes layout work, and skipped entirely for reduced-motion users. */
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-drift {
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .animate-drift-reverse {
+      animation: drift 24s ease-in-out infinite alternate-reverse;
+    }
+  }
+
+  /* Theme-aware dot grid for decorative backdrops. Tracks --content, so the
+     dots stay faint but visible in both light and dark mode. */
+  .dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(var(--dot)) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  /* A card that floats above the page at rest, a soft ambient shadow plus a
+     hairline glass highlight along the top edge, and lifts as one solid
+     piece on hover, a plain translateY plus a hair of scale for depth, no
+     rotateX. A rotated tilt turns the top and bottom edges in opposite
+     directions as the card tips toward the viewer, which reads as the top
+     and bottom moving out of sync ("broken") rather than the whole card
+     rising together. This stays a single transform on a single element, one
+     duration, one easing curve. Shadow and highlight are pure black/white
+     alpha layers on top of the card's own colors, no palette color is
+     introduced or changed by this effect. */
+  .tilt-card {
+    position: relative;
+    transition:
+      transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 300ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.5),
+      0 2px 6px -2px rgb(0 0 0 / 0.06),
+      0 14px 28px -10px rgb(0 0 0 / 0.14);
+  }
+  @media (hover: hover) {
+    .tilt-card:hover {
+      transform: translateY(-6px) scale(1.012);
+      box-shadow:
+        inset 0 1px 0 0 rgb(255 255 255 / 0.5),
+        0 4px 10px -2px rgb(0 0 0 / 0.1),
+        0 28px 48px -12px rgb(0 0 0 / 0.22);
+    }
+  }
+
+  /* Tactile "keycap" 3D button: a solid drop edge that compresses on click,
+     so a primary CTA reads as physically pressable rather than flat. */
+  .btn-3d {
+    box-shadow:
+      0 4px 0 0 rgb(var(--brand-strong)),
+      0 10px 20px -6px rgb(var(--brand) / 0.45);
+    transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
+  }
+  @media (hover: hover) {
+    .btn-3d:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 6px 0 0 rgb(var(--brand-strong)),
+        0 14px 24px -6px rgb(var(--brand) / 0.5);
+    }
+  }
+  .btn-3d:active {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 0 rgb(var(--brand-strong)),
+      0 4px 10px -4px rgb(var(--brand) / 0.4);
+  }
+
+  /* Solid green CTA. Stays on --brand rather than the brighter --brand-bright
+     because every call site pairs this with `text-white`, which only clears
+     contrast against the darker green. */
+  .btn-gradient {
+    /* Flat #0f8a4b, not a gradient. A two-stop green read as two different
+       greens on one button; the darker shade now only appears on hover, where
+       it is the feedback rather than part of the resting colour. */
+    background-image: none;
+    background-color: rgb(var(--brand));
+    box-shadow: 0 6px 16px -10px rgb(var(--brand) / 0.9);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), filter var(--dur) var(--ease);
+  }
+  @media (hover: hover) {
+    .btn-gradient:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 8px 20px -10px rgb(var(--brand) / 0.9); }
+  }
+  .btn-gradient:active { transform: translateY(0); }
+
+  /* The reference site's headline CTA: a bright green pill carrying very dark
+     green text. The dark ink is the whole trick — white on this green is
+     about 1.9:1, so the vivid colour is only usable this way. */
+  .btn-pill {
+    background: rgb(var(--brand-bright));
+    color: rgb(var(--brand-ink));
+    font-family: var(--font-display);
+    font-weight: 800;
+    border-radius: 9999px;
+    box-shadow: 0 6px 16px -10px rgb(var(--brand-bright) / 0.9);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  @media (hover: hover) {
+    .btn-pill:hover {
+      background: rgb(var(--brand-strong));
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -10px rgb(var(--brand-bright) / 0.9);
+    }
+  }
+  .btn-pill:active { transform: translateY(0); }
+
+  /* Subtle lift on hover for cards/panels, Apple-style depth on focus. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hover-lift { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease; }
+    .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgb(var(--brand) / 0.45); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .animate-float { animation: soft-float 6s ease-in-out infinite; }
+  }
+
+  /* --- Section chrome -------------------------------------------------- */
+
+  /* The small uppercase mono label that sits above every section heading
+     ("SECTION 03 · INDEPENDENT TESTING"). One class instead of repeating
+     five utilities at every call site. */
+  .eyebrow {
+    font-family: theme('fontFamily.mono');
+    font-size: 0.72rem;
+    font-weight: 600;
+    /* Positive tracking here is the counterweight to the headings' negative
+       tracking: tiny and spaced out against huge and tight. */
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(var(--faint));
+  }
+
+  /* Dark full-bleed panel (newsletter, testing callout), a near-black
+     gradient with a faint dot grid, matching the theme's hero panels. */
+  .panel-dark {
+    position: relative;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.06) 1px, transparent 0) 0 0 / 22px 22px,
+      radial-gradient(130% 90% at 15% 0%, rgb(var(--brand) / 0.22), transparent 55%),
+      linear-gradient(150deg, rgb(var(--surface-dark-2)), rgb(var(--surface-dark)) 62%);
+    color: rgb(var(--on-dark));
+  }
+  .panel-dark .eyebrow {
+    color: rgb(255 255 255 / 0.55);
+  }
+
+  /* Fine noise over a dark panel. Without it a fill this large reads as flat
+     and digital; at 0.3–0.5 opacity it just adds tooth. Needs a positioned
+     parent, which .panel-dark already sets. */
+  .grain-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain);
+    opacity: 0.35;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    border-radius: inherit;
+  }
+
+  /* --- Motion ----------------------------------------------------------- */
+
+  /* `.reveal` is intentionally inert: the scroll-linked fade-up it used to
+     carry was removed, and the class is left in place so the markup that
+     still references it keeps rendering its content fully visible. */
+
+  /* Infinite ticker strip ("RESEARCH USE ONLY · ≥99% PURITY · …"). The track
+     holds the content twice; translating exactly -50% makes the seam
+     invisible and the loop continuous. */
+  .marquee {
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Product rail: the marquee above, for interactive cards. It also pauses
+     while a card has keyboard focus, so its links can be reached, and sizes
+     each card off the rail's own width (a container query), four across from
+     `xl` up. Reduced-motion visitors get a plain scrollable row instead. */
+  .product-rail {
+    container-type: inline-size;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  /* Frosted strips over the rail's two ends: the blur fades out toward the
+     middle, so cards soften as they slide in and out. */
+  .product-rail-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 10;
+    width: 4rem;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+  }
+  .product-rail-edge-left {
+    left: 0;
+    mask-image: linear-gradient(to right, #000, transparent);
+  }
+  .product-rail-edge-right {
+    right: 0;
+    mask-image: linear-gradient(to left, #000, transparent);
+  }
+  /* The card still tips and lifts on hover, but drawn flat: in a 3D context
+     Chrome hit-tests the tilted card's buttons against the plane behind
+     them, and "Buy now" clicks landed on the button row instead. */
+  .product-rail .card-3d {
+    transform-style: flat;
+  }
+  .product-rail-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 50s linear infinite;
+  }
+  .product-rail:hover .product-rail-track,
+  .product-rail:focus-within .product-rail-track {
+    animation-play-state: paused;
+  }
+  .product-rail-item {
+    flex: 0 0 auto;
+    /* Phones: one card and a peek of the next, so the row reads as moving. */
+    width: calc(100cqw / 1.25);
+    padding: 1.25rem 0.5rem;
+  }
+  @media (min-width: 640px) {
+    .product-rail-item { width: calc(100cqw / 2); }
+  }
+  /* Tablets: two cards and a peek; three leave the buttons too narrow. */
+  @media (min-width: 768px) {
+    .product-rail-item { width: calc(100cqw / 2.5); }
+  }
+  @media (min-width: 1024px) {
+    .product-rail-item { width: calc(100cqw / 3); }
+  }
+  @media (min-width: 1280px) {
+    .product-rail-item { width: calc(100cqw / 4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .product-rail { overflow-x: auto; mask-image: none; }
+    .product-rail-track { animation: none; }
+  }
+
+  /* A vial that floats over its own soft floor shadow, turning a few degrees
+     as it rises, so a flat product photo reads as an object in space. */
+  .vial-3d {
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 18px 18px rgb(0 0 0 / 0.16));
+  }
+  .vial-3d-shadow {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent);
+  }
+  /* For a photo shot on a white background: a drop shadow would trace the
+     photo's square edges, so the floor shadow alone carries the depth. */
+  .vial-3d-matte {
+    filter: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .vial-3d { animation: vial-float 5s ease-in-out infinite; }
+    .vial-3d-shadow { animation: vial-shadow 5s ease-in-out infinite; }
+  }
+
+  /* --- Depth ------------------------------------------------------------ */
+
+  /* Opt-in 3D hover for cards. The perspective lives on the element itself
+     and the rotation is small (2deg) and paired with a lift, so the card
+     tips toward the pointer as one plane instead of shearing, the failure
+     mode that made a larger rotateX read as "broken" on .tilt-card. */
+  .card-3d {
+    transform: perspective(900px) translateZ(0);
+    transform-style: preserve-3d;
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+    /* The inset white line along the top edge is the actual 3D cue: it reads
+       as light catching a lifted edge, which a drop shadow alone never does.
+       Pure white/black alpha, so it introduces no palette colour. */
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.6),
+      0 1px 2px rgb(var(--content) / 0.04),
+      0 12px 28px -14px rgb(var(--content) / 0.18);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card-3d:hover {
+      transform: perspective(900px) translateY(-8px) rotateX(2.5deg) scale(1.018);
+      box-shadow:
+        inset 0 1px 0 0 rgb(255 255 255 / 0.75),
+        0 2px 6px rgb(var(--content) / 0.06),
+        0 36px 60px -18px rgb(var(--content) / 0.3);
+    }
+    /* Lifts slightly further than its card, so the art reads as sitting
+       above the surface rather than printed on it. */
+    .card-3d:hover .card-3d-layer {
+      transform: translateY(-6px) scale(1.04);
+    }
+  }
+  .card-3d-layer {
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Promoted / featured card: a bright green edge with the glow pooled just
+     outside it, which is what separates a sponsored card from the ordinary
+     white ones without changing its fill. The halo is drawn by the shadow, so
+     it costs no extra element and never affects layout.
+     Declared after .card-3d deliberately: both set box-shadow at the same
+     specificity, so the one written last is the one that survives, and a
+     featured card must keep its glow rather than card-3d's neutral shade. */
+  .featured-ring {
+    border-color: rgb(var(--brand-bright));
+    box-shadow:
+      0 0 0 4px rgb(var(--brand-bright) / 0.12),
+      0 10px 36px -10px rgb(var(--brand-bright) / 0.4);
+    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  @media (hover: hover) {
+    .featured-ring:hover {
+      border-color: rgb(var(--brand-bright));
+      box-shadow:
+        0 0 0 5px rgb(var(--brand-bright) / 0.18),
+        0 16px 46px -10px rgb(var(--brand-bright) / 0.5);
+    }
+  }
+
+  /* Frosted-glass card: translucent brand tint over a blurred backdrop, for
+     a section that should feel like a distinct "floating" panel. */
+  .glass-panel {
+    background: linear-gradient(
+      135deg,
+      rgb(var(--brand) / 0.14),
+      rgb(var(--surface-raised) / 0.6) 60%
+    );
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgb(var(--brand) / 0.22);
+    box-shadow:
+      0 1px 0 0 rgb(255 255 255 / 0.15) inset,
+      0 30px 60px -20px rgb(var(--brand) / 0.35);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Splash-screen progress bar: the fill grows left to right while a soft
+   highlight sweeps across it. Duration is set inline to match the hold. */
+.loading-bar-fill {
+  transform-origin: left;
+  animation: loading-fill var(--loading-duration, 1.4s) cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.loading-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: loading-shimmer 0.9s ease-in-out infinite;
+}
+
+@keyframes loading-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes loading-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+/* Splash spinner. Two independent animations on purpose: the <svg> rotates at
+   a constant rate while the arc's own dash length grows and shrinks, which is
+   what reads as "working" rather than as a bar that merely spins. The arc
+   never fully closes, so there is no frame where the motion appears to stop. */
+.splash-spinner {
+  animation: spinner-rotate 1.6s linear infinite;
+}
+.splash-spinner__arc {
+  transform-origin: center;
+  animation: spinner-dash 1.4s ease-in-out infinite;
+}
+
+@keyframes spinner-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* Circumference of the r=24 circle is ~150.8, so the dash figures below are
+   fractions of that: a 1px sliver opening to roughly three-quarters of the
+   ring, then sliding away to begin again. */
+@keyframes spinner-dash {
+  0% { stroke-dasharray: 1 151; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 106 151; stroke-dashoffset: -30; }
+  100% { stroke-dasharray: 106 151; stroke-dashoffset: -145; }
+}
+
+/* Reduced motion: hold a calm three-quarter ring and pulse its opacity
+   instead of spinning, so the overlay still signals activity. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-spinner { animation: none; }
+  .splash-spinner__arc {
+    animation: spinner-pulse 1.4s ease-in-out infinite;
+    stroke-dasharray: 106 151;
+  }
+}
+
+@keyframes spinner-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* Splash-screen safety net: the overlay dismisses itself even when its script
+   never runs (a crawler's rendering snapshot, a failed or slow bundle), so the
+   page underneath is never left covered. The script normally removes the
+   overlay well before this starts. */
+.splash-self-dismiss {
+  animation: splash-self-dismiss 0.2s ease-out 1.5s forwards;
+}
+
+@keyframes splash-self-dismiss {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes vial-float {
+  0%, 100% { transform: perspective(700px) translateY(0) rotateY(-8deg); }
+  50% { transform: perspective(700px) translateY(-10px) rotateY(8deg); }
+}
+
+@keyframes vial-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.9; }
+  50% { transform: scaleX(0.82); opacity: 0.55; }
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4%, 8%, 0) scale(1.1); }
+}
+
+/* --- Vendor listing ------------------------------------------------------ */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes plan-glow {
+  from { box-shadow: 0 0 0 0 rgb(var(--brand) / 0.35); }
+  to { box-shadow: 0 0 0 10px rgb(var(--brand) / 0); }
+}
+
+@keyframes badge-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Decorative motion only: every rule sits behind no-preference, so with
+   reduced motion the content is simply shown in place. */
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in { animation: fade-in 0.2s ease-out both; }
+  .animate-modal-pop { animation: modal-pop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .plan-glow { animation: plan-glow 2.4s ease-out infinite; }
+  .badge-ping { animation: badge-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite; }
+  .animate-check-pop { animation: check-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both; }
+  /* A soft band of light that crosses its parent now and then; the parent
+     needs overflow-hidden. Used on the partner bar and partner buttons. */
+  .animate-sheen { animation: sheen 7s ease-in-out infinite; }
+}
+
+/* Supplier listing page: hero chips bob gently, and the backlink line in the
+   "what you get" card flows from PepLookup to the brand. Off for reduced motion. */
+@keyframes listing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes listing-dash {
+  to { stroke-dashoffset: -24; }
+}
+
+@keyframes listing-grow {
+  from { transform: scaleY(0.2); }
+  to { transform: scaleY(1); }
+}
+
+/* The supplier listing hero sits on the page ground itself. Its green glow
+   fades in from the top, so there is no hard edge under the floating navbar. */
+.listing-hero-glow {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 35%, #000 70%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 35%, #000 70%, transparent);
+}
+
+/* Light cards with depth: a layered shadow tinted with the accent, and on
+   wide screens a slight tilt that settles flat on hover. */
+.listing-card-3d {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(var(--content) / 0.06),
+    0 18px 40px -18px rgb(var(--accent-strong) / 0.35),
+    0 40px 80px -40px rgb(var(--content) / 0.25);
+}
+/* The hero's preview card: a small stack tilted in 3D, with its badges
+   floating in front. Flat on phones; it eases towards flat on hover. */
+@media (min-width: 640px) {
+  .listing-card-stage { perspective: 1600px; }
+  .listing-card-tilt {
+    transform: rotateX(6deg) rotateY(-10deg);
+    transform-style: preserve-3d;
+  }
+  .listing-chip-pop { transform: translateZ(60px); }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .listing-card-tilt { transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .listing-card-stage:hover .listing-card-tilt { transform: rotateX(2deg) rotateY(-3deg); }
+}
+
+/* The black price card: depth from a raised top edge, a deep drop shadow and
+   a faint green glow underneath. */
+.listing-card-3d-dark {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 24px 48px -16px rgb(0 0 0 / 0.45),
+    0 36px 70px -30px rgb(var(--accent) / 0.55);
+}
+
+/* On a laptop the hero's first block fills the window under the navbar
+   (promo bar + floating header, about 7.5rem), so only the pitch and its
+   buttons show until the visitor scrolls. */
+@media (min-width: 1024px) {
+  .listing-hero-screen {
+    min-height: calc(100svh - 7rem);
+  }
+}
+
+/* The hero card's illustrative trend line draws itself in, then its area fades up. */
+@keyframes listing-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The numbered "How it works" tiles glow in the accent colour. */
+.listing-step-glow {
+  box-shadow: 0 14px 30px -10px rgb(var(--accent) / 0.6);
+}
+
+
+@keyframes listing-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Types the query, holds, deletes it, repeats. Width is in `ch` with steps(),
+   so it needs a monospace face and the query's exact length (--chars). */
+@keyframes listing-type {
+  0%, 8% { width: 0; }
+  45%, 75% { width: calc(var(--chars) * 1ch); }
+  92%, 100% { width: 0; }
+}
+
+/* A pointer glides onto the button, presses it, and drifts back. */
+@keyframes listing-pointer {
+  0%, 15% { translate: 48px 36px; }
+  45% { translate: 0 0; scale: 1; }
+  52% { translate: 0 0; scale: 0.85; }
+  60%, 80% { translate: 0 0; scale: 1; }
+  100% { translate: 48px 36px; }
+}
+
+@keyframes listing-press {
+  0%, 48%, 58%, 100% { scale: 1; }
+  52% { scale: 0.95; }
+}
+
+@keyframes listing-shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+
+@keyframes listing-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--accent) / 0), 0 0 40px -10px rgb(var(--accent) / 0.35); }
+  50% { box-shadow: 0 0 0 6px rgb(var(--accent) / 0.08), 0 0 60px -6px rgb(var(--accent) / 0.55); }
+}
+
+/*
+ * Scroll reveal, armed by <ScrollReveal /> only for elements that start below
+ * the fold, so nothing is ever hidden without JavaScript or before it can be
+ * shown. Uses the individual `translate`/`scale` properties rather than
+ * `transform`, so it composes with hover lifts such as .card-3d, and the
+ * classes are removed once the entrance is over.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal].reveal-armed { opacity: 0; translate: 0 28px; }
+  [data-reveal='zoom'].reveal-armed { translate: 0 16px; scale: 0.96; }
+  [data-reveal='line'].reveal-armed { opacity: 1; translate: none; scale: 0 1; transform-origin: left; }
+  [data-reveal].reveal-in {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      translate 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      scale 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-listing-shimmer {
+    background-size: 200% auto;
+    animation: listing-shimmer 6s linear infinite;
+  }
+  .animate-listing-glow { animation: listing-glow 3.2s ease-in-out infinite; }
+  .animate-listing-caret { animation: listing-caret 1s step-end infinite; }
+  .animate-listing-type {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    vertical-align: bottom;
+    animation: listing-type 5s steps(var(--chars)) infinite;
+  }
+  .animate-listing-pointer { animation: listing-pointer 4s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+  .animate-listing-press { animation: listing-press 4s ease-in-out infinite; }
+  .animate-listing-float { animation: listing-float 5s ease-in-out infinite; }
+  .animate-listing-float-slow { animation: listing-float 7s ease-in-out 1s infinite; }
+  .animate-listing-dash { animation: listing-dash 1.2s linear infinite; }
+  .animate-listing-grow {
+    transform-origin: bottom;
+    animation: listing-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-listing-draw {
+    stroke-dasharray: 1;
+    animation: listing-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
+  }
+  .animate-listing-area { animation: fade-in 0.8s ease-out 1.2s both; }
+}
+
+@keyframes sheen {
+  0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(320%) skewX(-20deg); }
+}
+
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}

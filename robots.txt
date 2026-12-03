@@ -1,0 +1,20 @@
+# robots.txt for https://www.verifiedpeplist.com
+ 
+User-agent: *
+Allow: /
+ 
+# Outbound affiliate/redirect links - no crawl value, keep link equity internal
+Disallow: /go?
+
+# JSON endpoints (the watchlist lookups and the Chrome extension coupon feed) are
+# read by browsers and the extension, never needed to render a page, so crawlers skip them.
+Disallow: /api/
+ 
+# Supplier catalog searches and lab-report searches repeat the page itself (its
+# canonical is the clean URL) and each one costs a full server render, so crawlers
+# skip them. Product filter URLs (/products/<slug>?form=...) are left crawlable so
+# search engines can read their canonical, which points at the clean product page.
+Disallow: /suppliers/*pq=
+Disallow: /coas?
+ 
+Sitemap: https://www.verifiedpeplist.com/sitemap.xml
